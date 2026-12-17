@@ -7,9 +7,37 @@
 > 研究用原型（research prototype）。所有输出仅为基于表达谱的研究性分层标签，**不估计治疗获益，不构成临床诊断或用药建议**。  
 > Research use only. No estimated treatment benefit is provided.
 
+## 安装（Download）
+
+```r
+library(devtools)
+install_github("qinglong-zhao/tace-nr-strat")
+```
+
+也可以通过 `remotes::install_github("qinglong-zhao/tace-nr-strat")` 安装。
+
+## 示例（Example）
+
+```r
+library(TACENRStrat)
+
+model <- load_frozen_reference()
+expr  <- load_example_expression()
+
+res <- score_expression(expr, model)
+print(res)
+```
+
+安装后也可以直接读取包内数据：
+
+```r
+model <- readRDS(system.file("extdata", "Frozen_Reference.rds", package = "TACENRStrat"))
+expr  <- readRDS(system.file("extdata", "Public_Example_Expression.rds", package = "TACENRStrat"))
+```
+
 ## 概述
 
-本仓库包含一个冻结的发现队列参考模型（`Frozen_Reference.rds`）、一个公开示例表达矩阵（`Public_Example_Expression.rds`）以及单样本打分函数（`score_expression.R`）。
+本包（`TACENRStrat`）包含一个冻结的发现队列参考模型（`Frozen_Reference.rds`）、一个公开示例表达矩阵（`Public_Example_Expression.rds`）以及单样本打分函数（`score_expression()`）。
 
 `score_expression()` 接受一个基因级 log2 表达谱（与参考模型使用相同的检测平台与表达尺度），返回：
 
@@ -21,41 +49,30 @@
 
 参考模型元数据：TACE five-gene research prototype 2.0，基于 GSE104580 / GPL570 处理后基因级 log2 尺度数据冻结。
 
-## 文件说明
+## 仓库结构
 
-| 文件 | 说明 |
+| 路径 | 说明 |
 | --- | --- |
-| `score_expression.R` | 单样本/多样本打分函数 `score_expression(expression, model)` |
-| `Frozen_Reference.rds` | 冻结的发现队列参考模型（基因全集、中心化参数、K2/K3 质心、LEN/ICI 基因集、阈值等） |
-| `Public_Example_Expression.rds` | 公开示例输入：基因级 log2 表达矩阵 |
+| `R/score_expression.R` | 打分函数 `score_expression(expression, model)` |
+| `R/load_reference.R` | 辅助函数 `load_frozen_reference()` 与 `load_example_expression()` |
+| `inst/extdata/Frozen_Reference.rds` | 冻结的发现队列参考模型（基因全集、中心化参数、K2/K3 质心、LEN/ICI 基因集、阈值等） |
+| `inst/extdata/Public_Example_Expression.rds` | 公开示例输入：基因级 log2 表达矩阵 |
+| `man/` | R 函数文档 |
+| `DESCRIPTION`, `NAMESPACE` | R 包元数据与导出声明 |
 
 ## 环境要求
 
-- R（仅使用 base R / `stats`，无需额外 CRAN 包）。开发环境为 base R 4.x。
+- R（>= 3.6.0）；包本身仅使用 base R / `stats`；
+- 从 GitHub 安装需要 `devtools`（或 `remotes`）。
 
-## 使用方法
-
-```r
-source("score_expression.R")
-
-model <- readRDS("Frozen_Reference.rds")
-expr  <- readRDS("Public_Example_Expression.rds")
-
-# expr 可以是：
-#   - 带名字的数值向量（单样本），或
-#   - 行名为基因、列为样本的数值矩阵
-res <- score_expression(expr, model)
-print(res)
-```
-
-### 输入要求
+## 输入要求
 
 - 数值型矩阵或带名字的数值向量；矩阵必须有行名，且不能有重复基因名；
 - 必须覆盖 `model$universe` 中的全部基因，缺失基因会直接报错并返回 `no score returned`（**不做插补**）；
 - 所有输入值必须为有限值（不能有 `NA` / `Inf`）；
 - 基因级 log2 表达尺度与检测平台需与参考模型一致（GSE104580 / GPL570 处理后基因级 log2 尺度）；**不同平台或原始计数不可直接代入**。
 
-### 输出列
+## 输出列
 
 | 列 | 说明 |
 | --- | --- |
@@ -94,4 +111,4 @@ print(res)
 
 ## License
 
-未指定开源许可证（未附 `LICENSE` 文件）。如需开源复用，请先添加许可证或联系仓库维护者。
+MIT（见 `LICENSE`）。

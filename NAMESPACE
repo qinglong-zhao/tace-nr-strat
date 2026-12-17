@@ -1,0 +1,4 @@
+export(load_example_expression)
+export(load_frozen_reference)
+export(score_expression)
+importFrom(stats,cor)

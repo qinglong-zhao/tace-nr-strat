@@ -1,3 +1,24 @@
+#' Score expression against the frozen TACE-NR-Strat reference
+#'
+#' Projects one or more gene-level log2 expression profiles onto the frozen
+#' discovery-cohort reference and returns template, LEN, ICI and quadrant
+#' annotations. Research use only; no estimated treatment benefit is provided.
+#'
+#' @param expression A named numeric vector (single sample), or a numeric
+#'   matrix with genes as row names and samples as columns, on the same
+#'   gene-level log2 scale and assay as the frozen reference.
+#' @param model The frozen reference model, for example loaded with
+#'   \code{\link{load_frozen_reference}}.
+#'
+#' @return A data frame with one row per sample containing template
+#'   projections, compatibility, correlation margins, LEN/ICI expression
+#'   scores, reference medians and the expression quadrant.
+#'
+#' @export
+#' @examples
+#' model <- load_frozen_reference()
+#' expr <- load_example_expression()
+#' score_expression(expr, model)
 # Single-sample research projection using a frozen discovery-cohort reference.
 # Input: a named numeric vector, or a named gene-by-sample numeric matrix.
 # Supply the same gene-level log2 expression scale and assay as the reference.

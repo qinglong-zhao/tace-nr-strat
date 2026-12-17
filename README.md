@@ -7,9 +7,37 @@
 > Research prototype. All outputs are expression-based research stratification labels and **do not estimate treatment benefit or constitute clinical diagnosis or treatment advice**.  
 > Research use only. No estimated treatment benefit is provided.
 
+## Download
+
+```r
+library(devtools)
+install_github("qinglong-zhao/tace-nr-strat")
+```
+
+`remotes::install_github("qinglong-zhao/tace-nr-strat")` works as well.
+
+## Example
+
+```r
+library(TACENRStrat)
+
+model <- load_frozen_reference()
+expr  <- load_example_expression()
+
+res <- score_expression(expr, model)
+print(res)
+```
+
+The bundled objects can also be read directly after installation:
+
+```r
+model <- readRDS(system.file("extdata", "Frozen_Reference.rds", package = "TACENRStrat"))
+expr  <- readRDS(system.file("extdata", "Public_Example_Expression.rds", package = "TACENRStrat"))
+```
+
 ## Overview
 
-This repository contains a frozen discovery-cohort reference model (`Frozen_Reference.rds`), a public example expression matrix (`Public_Example_Expression.rds`), and a single-sample scoring function (`score_expression.R`).
+This package (`TACENRStrat`) contains a frozen discovery-cohort reference model (`Frozen_Reference.rds`), a public example expression matrix (`Public_Example_Expression.rds`), and a single-sample scoring function (`score_expression()`).
 
 Given a gene-level log2 expression profile (on the same assay and expression scale as the reference model), `score_expression()` returns:
 
@@ -21,41 +49,30 @@ Given a gene-level log2 expression profile (on the same assay and expression sca
 
 Reference model metadata: TACE five-gene research prototype 2.0, frozen from processed gene-level log2-scale data of GSE104580 / GPL570.
 
-## Files
+## Repository layout
 
-| File | Description |
+| Path | Description |
 | --- | --- |
-| `score_expression.R` | Single-sample / multi-sample scoring function `score_expression(expression, model)` |
-| `Frozen_Reference.rds` | Frozen discovery-cohort reference model (gene universe, centering parameters, K2/K3 centroids, LEN/ICI gene sets, thresholds, etc.) |
-| `Public_Example_Expression.rds` | Public example input: gene-level log2 expression matrix |
+| `R/score_expression.R` | Scoring function `score_expression(expression, model)` |
+| `R/load_reference.R` | Helpers `load_frozen_reference()` and `load_example_expression()` |
+| `inst/extdata/Frozen_Reference.rds` | Frozen discovery-cohort reference model (gene universe, centering parameters, K2/K3 centroids, LEN/ICI gene sets, thresholds, etc.) |
+| `inst/extdata/Public_Example_Expression.rds` | Public example input: gene-level log2 expression matrix |
+| `man/` | R function documentation |
+| `DESCRIPTION`, `NAMESPACE` | R package metadata and exports |
 
 ## Requirements
 
-- R (base R / `stats` only; no additional CRAN packages required). Developed under base R 4.x.
+- R (>= 3.6.0); the package itself uses only base R and `stats`.
+- `devtools` (or `remotes`) for installation from GitHub.
 
-## Usage
-
-```r
-source("score_expression.R")
-
-model <- readRDS("Frozen_Reference.rds")
-expr  <- readRDS("Public_Example_Expression.rds")
-
-# expr can be either:
-#   - a named numeric vector (single sample), or
-#   - a numeric matrix with genes as row names and samples as columns
-res <- score_expression(expr, model)
-print(res)
-```
-
-### Input requirements
+## Input requirements
 
 - Numeric matrix or named numeric vector; matrices must have unique row names (gene identifiers);
 - All genes in `model$universe` must be present; missing genes raise an error and return `no score returned` (**no imputation is performed**);
 - All values must be finite (no `NA` / `Inf`);
 - Gene-level log2 expression scale and assay must match the reference model (GSE104580 / GPL570 processed gene-level log2 scale). **Data from another platform or raw counts cannot be used directly.**
 
-### Output columns
+## Output columns
 
 | Column | Description |
 | --- | --- |
@@ -94,4 +111,4 @@ Some expression features may be subject to copyright or database terms of use. C
 
 ## License
 
-No open-source license has been specified (no `LICENSE` file is included). To allow open reuse, add a license or contact the repository maintainer first.
+MIT (see `LICENSE`).

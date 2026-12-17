@@ -1,0 +1,14 @@
+Package: TACENRStrat
+Type: Package
+Title: TACE Non-Response Stratification and Target-Immune Therapeutic Allocation System
+Version: 0.1.0
+Authors@R: person("Qinglong", "Zhao", email = "616289809@qq.com", role = c("aut", "cre"))
+Description: Projects single-sample or multi-sample gene-level log2 expression
+    profiles onto a frozen discovery-cohort reference for research stratification
+    of TACE non-response, returning template projections, template compatibility,
+    LEN resistance and ICI expression scores, and expression quadrants. Research
+    use only; no estimated treatment benefit is provided.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 3.6.0)
+Imports: stats
