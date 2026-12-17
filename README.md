@@ -2,36 +2,38 @@
 
 **TACE Non-response Stratification and Target-Immune Therapeutic Allocation System**
 
-> 研究用原型（research prototype）。所有输出仅为基于表达谱的研究性分层标签，**不估计治疗获益，不构成临床诊断或用药建议**。  
+**English** | [简体中文](README.zh-CN.md)
+
+> Research prototype. All outputs are expression-based research stratification labels and **do not estimate treatment benefit or constitute clinical diagnosis or treatment advice**.  
 > Research use only. No estimated treatment benefit is provided.
 
-## 概述
+## Overview
 
-本仓库包含一个冻结的发现队列参考模型（`Frozen_Reference.rds`）、一个公开示例表达矩阵（`Public_Example_Expression.rds`）以及单样本打分函数（`score_expression.R`）。
+This repository contains a frozen discovery-cohort reference model (`Frozen_Reference.rds`), a public example expression matrix (`Public_Example_Expression.rds`), and a single-sample scoring function (`score_expression.R`).
 
-`score_expression()` 接受一个基因级 log2 表达谱（与参考模型使用相同的检测平台与表达尺度），返回：
+Given a gene-level log2 expression profile (on the same assay and expression scale as the reference model), `score_expression()` returns:
 
-- 主模板（K2）与探索性模板（K3）相关性投影；
-- 模板一致性（Compatible / Discordant / Unresolved）与展示亚型；
-- 相关性最优值与 margin；
-- LEN 耐药表达评分与 ICI 表达评分；
-- 两个评分相对参考队列中位数的表达象限（LEN high/low × ICI high/low）。
+- primary template (K2) and exploratory template (K3) correlation projections;
+- template compatibility (Compatible / Discordant / Unresolved) and displayed subtype;
+- best correlation values and margins;
+- LEN resistance expression score and ICI expression score;
+- expression quadrant relative to the reference-cohort medians (LEN high/low × ICI high/low).
 
-参考模型元数据：TACE five-gene research prototype 2.0，基于 GSE104580 / GPL570 处理后基因级 log2 尺度数据冻结。
+Reference model metadata: TACE five-gene research prototype 2.0, frozen from processed gene-level log2-scale data of GSE104580 / GPL570.
 
-## 文件说明
+## Files
 
-| 文件 | 说明 |
+| File | Description |
 | --- | --- |
-| `score_expression.R` | 单样本/多样本打分函数 `score_expression(expression, model)` |
-| `Frozen_Reference.rds` | 冻结的发现队列参考模型（基因全集、中心化参数、K2/K3 质心、LEN/ICI 基因集、阈值等） |
-| `Public_Example_Expression.rds` | 公开示例输入：基因级 log2 表达矩阵 |
+| `score_expression.R` | Single-sample / multi-sample scoring function `score_expression(expression, model)` |
+| `Frozen_Reference.rds` | Frozen discovery-cohort reference model (gene universe, centering parameters, K2/K3 centroids, LEN/ICI gene sets, thresholds, etc.) |
+| `Public_Example_Expression.rds` | Public example input: gene-level log2 expression matrix |
 
-## 环境要求
+## Requirements
 
-- R（仅使用 base R / `stats`，无需额外 CRAN 包）。开发环境为 base R 4.x。
+- R (base R / `stats` only; no additional CRAN packages required). Developed under base R 4.x.
 
-## 使用方法
+## Usage
 
 ```r
 source("score_expression.R")
@@ -39,57 +41,57 @@ source("score_expression.R")
 model <- readRDS("Frozen_Reference.rds")
 expr  <- readRDS("Public_Example_Expression.rds")
 
-# expr 可以是：
-#   - 带名字的数值向量（单样本），或
-#   - 行名为基因、列为样本的数值矩阵
+# expr can be either:
+#   - a named numeric vector (single sample), or
+#   - a numeric matrix with genes as row names and samples as columns
 res <- score_expression(expr, model)
 print(res)
 ```
 
-### 输入要求
+### Input requirements
 
-- 数值型矩阵或带名字的数值向量；矩阵必须有行名，且不能有重复基因名；
-- 必须覆盖 `model$universe` 中的全部基因，缺失基因会直接报错并返回 `no score returned`（**不做插补**）；
-- 所有输入值必须为有限值（不能有 `NA` / `Inf`）；
-- 基因级 log2 表达尺度与检测平台需与参考模型一致（GSE104580 / GPL570 处理后基因级 log2 尺度）；**不同平台或原始计数不可直接代入**。
+- Numeric matrix or named numeric vector; matrices must have unique row names (gene identifiers);
+- All genes in `model$universe` must be present; missing genes raise an error and return `no score returned` (**no imputation is performed**);
+- All values must be finite (no `NA` / `Inf`);
+- Gene-level log2 expression scale and assay must match the reference model (GSE104580 / GPL570 processed gene-level log2 scale). **Data from another platform or raw counts cannot be used directly.**
 
-### 输出列
+### Output columns
 
-| 列 | 说明 |
+| Column | Description |
 | --- | --- |
-| `sample` | 样本名 |
-| `primary_template` | 主模板（K2：C1 / C2） |
-| `exploratory_k3_template` | 探索性模板（K3：C1 / C2a / C2b） |
-| `template_compatibility` | 两个层级模板的一致性（Compatible / Discordant / Unresolved） |
-| `displayed_subtype` | 嵌套后的展示亚型 |
-| `k2_margin`, `k3_margin` | 最优与次优模板相关系数之差（≤ 1e-8 判为不可分辨） |
-| `k2_best_correlation`, `k3_best_correlation` | 与最优模板的相关系数 |
-| `LEN_resistance_expression_score` | LEN 耐药相关基因集与参考基因集的均值差 |
-| `ICI_expression_score` | ICI 相关基因集 z 分数均值差（up − down） |
-| `LEN_reference_median`, `ICI_reference_median` | 冻结参考队列阈值（中位数） |
-| `expression_quadrant` | LEN high/low × ICI high/low 表达象限 |
-| `scope` | 固定说明：`Research only; no estimated treatment benefit` |
+| `sample` | Sample name |
+| `primary_template` | Primary template (K2: C1 / C2) |
+| `exploratory_k3_template` | Exploratory template (K3: C1 / C2a / C2b) |
+| `template_compatibility` | Agreement between the two template levels (Compatible / Discordant / Unresolved) |
+| `displayed_subtype` | Displayed subtype after nesting |
+| `k2_margin`, `k3_margin` | Difference between the best and second-best template correlations (≤ 1e-8 is treated as unresolved) |
+| `k2_best_correlation`, `k3_best_correlation` | Correlation with the best template |
+| `LEN_resistance_expression_score` | Mean expression difference between the LEN-resistance gene set and the reference gene set |
+| `ICI_expression_score` | Mean difference of z-scored ICI gene sets (up − down) |
+| `LEN_reference_median`, `ICI_reference_median` | Frozen reference-cohort thresholds (medians) |
+| `expression_quadrant` | LEN high/low × ICI high/low expression quadrant |
+| `scope` | Fixed note: `Research only; no estimated treatment benefit` |
 
-## 方法概要
+## Method summary
 
-1. 校验输入矩阵并将基因对齐到冻结的 `model$universe`；
-2. 使用冻结基因级中心值进行中心化，计算与 K2 / K3 质心的 Pearson 相关，取得最优模板标签；若最优与次优差值 ≤ 1e-8，则标记为不可分辨（`NA`）；
-3. 按嵌套规则生成展示亚型，并判断两级模板是否一致；
-4. LEN 评分：`len_genes` 与 `len_reference` 两套基因集的平均表达差；
-5. ICI 评分：对 `ici_mean` / `ici_sd` 标准化后，计算 up 与 down 基因集均值差；
-6. 按冻结参考队列的 LEN / ICI 中位数阈值划入四个表达象限。
+1. Validate the input matrix and align genes to the frozen `model$universe`;
+2. Center genes using frozen gene-wise centering values, compute Pearson correlations against the K2 / K3 centroids, and assign the best-matching template label; if the gap between the best and second-best correlation is ≤ 1e-8, the label is marked unresolved (`NA`);
+3. Derive the displayed subtype by the nesting rule and assess agreement between the two template levels;
+4. LEN score: mean expression difference between the `len_genes` and `len_reference` gene sets;
+5. ICI score: z-score using `ici_mean` / `ici_sd`, then compute the mean difference between the up and down gene sets;
+6. Classify samples into four expression quadrants using the frozen reference-cohort LEN / ICI median thresholds.
 
-## 数据来源与引用
+## Data provenance and citation
 
-- 参考模型来源于公开数据集 **GSE104580**（平台 **GPL570**）的处理后基因级 log2 表达数据；使用或再分发前请遵守原始数据集的许可与引用要求。
-- 仓库中的 `.rds` 文件均为冻结的研究用对象，请勿在未重新验证的情况下替换或重训后继续沿用原有阈值解释。
+- The reference model is derived from processed gene-level log2 expression data of the public dataset **GSE104580** (platform **GPL570**). Please comply with the license and citation requirements of the original dataset when using or redistributing it.
+- The `.rds` files in this repository are frozen research objects. Do not replace or retrain them and keep using the original threshold interpretation without re-validation.
 
-## 免责声明 / Disclaimer
+## Disclaimer
 
-本仓库代码与模型仅用于科研与方法学研究。输出结果**不是**临床检测结果，**不用于**诊断、预后判断、治疗选择或用药决策；任何临床决策需由具备资质的医疗专业人员结合完整临床信息作出。
+This repository's code and model are for research and methodological study only. Outputs are **not** clinical test results and **must not** be used for diagnosis, prognosis, treatment selection, or medication decisions. Any clinical decision must be made by qualified healthcare professionals using the full clinical context.
 
-部分表达特征可能受版权或数据库使用条款约束，公开传播前请确认数据再分发许可。
+Some expression features may be subject to copyright or database terms of use. Confirm data redistribution permissions before public distribution.
 
 ## License
 
-未指定开源许可证（未附 `LICENSE` 文件）。如需开源复用，请先添加许可证或联系仓库维护者。
+No open-source license has been specified (no `LICENSE` file is included). To allow open reuse, add a license or contact the repository maintainer first.
